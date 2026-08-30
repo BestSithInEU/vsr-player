@@ -1,7 +1,7 @@
 #include "CompositePipeline.h"
 #include "Log.h"
 #include "composite_vert_spv.h"
-#include "composite_frag_spv.h">
+#include "composite_frag_spv.h"
 
 extern "C" {
 VkResult vkCreateRenderPass(VkDevice, const VkRenderPassCreateInfo*, const VkAllocationCallbacks*, VkRenderPass*);

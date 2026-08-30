@@ -14,8 +14,10 @@
 // FP16) — shapes and dtype are read from the engine file itself. Fixed-shape
 // engines (legacy lite/512 builds) are rejected at load.
 #include <cstdio>
+#include <cstdlib>
 #include <dlfcn.h>
 #include <fstream>
+#include <limits.h>
 #include <memory>
 #include <vector>
 
@@ -61,7 +63,14 @@ struct rife_engine *rife_engine_load(const char *path, rife_log_fn log)
     auto *e = new rife_engine;
     e->logger.fn = log;
 
-    e->dl = dlopen("libnvinfer.so.11", RTLD_NOW | RTLD_LOCAL);
+    if (const char *home = std::getenv("HOME")) {
+        char local_path[PATH_MAX];
+        std::snprintf(local_path, sizeof(local_path),
+                      "%s/.local/lib/tensorrt/libnvinfer.so.11", home);
+        e->dl = dlopen(local_path, RTLD_NOW | RTLD_LOCAL);
+    }
+    if (!e->dl)
+        e->dl = dlopen("libnvinfer.so.11", RTLD_NOW | RTLD_LOCAL);
     if (!e->dl) {
         if (log) log(2, "rife_trt: dlopen libnvinfer.so.11 failed");
         delete e;

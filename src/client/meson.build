@@ -30,9 +30,9 @@ mpv_dep = declare_dependency(
 )
 
 # ── Shader compilation ─────────────────────────────────────────────────
-glslc  = find_program('glslc', required: true)
-sh_cmd = [find_program('sh'), '-c',
-          'xxd -i "$1" | sed "s|src_client_||g" > "$2"', '--', '@INPUT@', '@OUTPUT@']
+glslc = find_program('glslc', required: true)
+python3 = find_program('python3', required: true)
+bin2c_cmd = [python3, files('../../scripts/bin2c.py'), '@INPUT@', '@OUTPUT@']
 
 comp_vert_spv = custom_target('comp_vert_spv',
     input: files('shaders/composite.vert'), output: 'composite.vert.spv',
@@ -42,9 +42,9 @@ comp_frag_spv = custom_target('comp_frag_spv',
     command: [glslc, '-c', '@INPUT@', '-o', '@OUTPUT@'])
 
 c_vert_h = custom_target('composite_vert_spv_h',
-    input: comp_vert_spv, output: 'composite_vert_spv.h', command: sh_cmd)
+    input: comp_vert_spv, output: 'composite_vert_spv.h', command: bin2c_cmd)
 c_frag_h = custom_target('composite_frag_spv_h',
-    input: comp_frag_spv, output: 'composite_frag_spv.h', command: sh_cmd)
+    input: comp_frag_spv, output: 'composite_frag_spv.h', command: bin2c_cmd)
 
 # ── Translations (.ts → .qm, loaded from VSR_TRANSLATIONS_DIR) ────────
 # meson qt6 module 无 add_resources，.qm 由 lrelease 生成到构建目录，

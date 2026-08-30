@@ -115,12 +115,12 @@ enum mp_voctrl {
 
     VOCTRL_GET_ICC_PROFILE,             // bstr*
     VOCTRL_GET_AMBIENT_LUX,             // double*
-    VOCTRL_GET_DISPLAY_FPS,             // double*
-    VOCTRL_GET_HIDPI_SCALE,             // double*
-    VOCTRL_GET_DISPLAY_RES,             // int[2]
     VOCTRL_GET_RENDER_TARGET_SIZE,      // int[2] — size of the actual render
                                         // target (window for wl/x11 VOs,
                                         // libmpv render target for vo_libmpv)
+    VOCTRL_GET_DISPLAY_FPS,             // double*
+    VOCTRL_GET_HIDPI_SCALE,             // double*
+    VOCTRL_GET_DISPLAY_RES,             // int[2]
     VOCTRL_GET_WINDOW_ID,               // int64_t*
 
     /* private to vo_gpu and vo_gpu_next */
@@ -552,8 +552,10 @@ void vo_query_formats(struct vo *vo, uint8_t *list);
 void vo_event(struct vo *vo, int event);
 int vo_query_and_reset_events(struct vo *vo, int events);
 struct mp_image *vo_get_current_frame(struct vo *vo);
-void vo_set_queue_params(struct vo *vo, int64_t offset_ns, int num_req_frames);
+void vo_set_queue_params(struct vo *vo, int64_t offset_ns, int num_req_frames,
+                         int num_frame_refs);
 int vo_get_num_req_frames(struct vo *vo);
+int vo_get_num_frame_refs(struct vo *vo);
 double vo_get_vsync_interval(struct vo *vo);
 double vo_get_estimated_vsync_interval(struct vo *vo);
 double vo_get_estimated_vsync_jitter(struct vo *vo);

@@ -12,8 +12,21 @@ MPV_REF="$PROJECT_ROOT/third_party/mpv"
 OVERLAY="$PROJECT_ROOT/src/mpv"
 BUILD_DIR="${MPV_BUILD_DIR:-$PROJECT_ROOT/build/mpv}"
 
+# The compatible upstream mpv source is a pinned submodule. Initialize it here so
+# both `git clone --recurse-submodules` and an ordinary clone work without a
+# separate manual mpv clone step.
+if [ ! -f "$MPV_REF/meson.build" ]; then
+    echo "=== Initializing mpv submodule ==="
+    git -C "$PROJECT_ROOT" submodule update --init --depth 1 -- third_party/mpv
+fi
+if [ ! -f "$MPV_REF/meson.build" ]; then
+    echo "mpv submodule is unavailable at $MPV_REF" >&2
+    exit 1
+fi
+
 echo "=== Preparing mpv build tree ==="
 rm -rf "$BUILD_DIR"
+mkdir -p "$(dirname "$BUILD_DIR")"
 cp -a "$MPV_REF" "$BUILD_DIR"
 cp -a "$OVERLAY"/* "$BUILD_DIR"
 

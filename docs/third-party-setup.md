@@ -84,14 +84,15 @@ done
 
 ## mpv 源码
 
-完整 mpv 源码（构建 libmpv 与 vf_vsr 用）：
+与 VSR overlay 匹配的 mpv 上游开发版源码（构建 libmpv 与 vf_vsr 用）已锁定为 Git submodule。
+推荐在克隆主仓库时一并获取：
 
 ```bash
-git clone https://github.com/mpv-player/mpv.git third_party/mpv
+git clone --recurse-submodules https://github.com/BestSithInEU/vsr-player.git
 ```
 
-版本对应：上游 master 开发线（0.41.0-dev）。构建脚本 `scripts/build_mpv.sh` 将
-`src/mpv/` overlay 合入 `third_party/mpv` 后构建。
+普通 `git clone` 也可用：`scripts/build_mpv.sh` 会在首次构建时自动初始化
+submodule。构建脚本将 `src/mpv/` overlay 合入 `third_party/mpv` 后构建。
 
 ## 图标字体（Material Design Icons, Pictogrammers）
 

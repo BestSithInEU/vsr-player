@@ -57,7 +57,7 @@ demux → decode → [vf_hwup] → [vf_rife] → [vf_vsr] → VO (libmpv) → Qt
 - `vf_rife`（覆盖层 `src/mpv/video/filter/vf_rife.c`）：RIFE 插帧（TensorRT），在超分之前以源分辨率运行
 - `vf_vsr`（覆盖层 `src/mpv/video/filter/vf_vsr.c`）：接收 `mp_image`，CUDA+VFX SDK 超分，输出超分 `mp_image`
 - 前端：Qt 6 + QML（`src/client/`）——MpvController（libmpv 封装）、PlayerViewModel（UI 状态单一事实源）、Vulkan 共享设备
-- mpv patch 方案：`third_party/mpv`（纯净 0.41）+ `src/mpv` 覆盖层，`scripts/build_mpv.sh` 合并构建
+- mpv patch 方案：`third_party/mpv`（锁定的兼容上游版本）+ `src/mpv` 覆盖层，`scripts/build_mpv.sh` 合并构建
 
 ## 前置要求
 
@@ -69,11 +69,11 @@ demux → decode → [vf_hwup] → [vf_rife] → [vf_vsr] → VO (libmpv) → Qt
 | 编译器 | GCC 13+（C++20） |
 | 构建 | meson、ninja、CUDA Toolkit（`/opt/cuda`）、TensorRT（系统 `trtexec`，构建引擎用） |
 
-第三方 SDK（NvVFX 头文件/运行时、MDI 图标字体、mpv 源码）**不随仓库分发**——按 [docs/third-party-setup.md](docs/third-party-setup.md) 准备 `third_party/`。
+mpv 源码已作为锁定版本的 Git submodule 包含。其他第三方 SDK（NvVFX 头文件/运行时、MDI 图标字体）**不随仓库分发**——按 [docs/third-party-setup.md](docs/third-party-setup.md) 准备。
 
 ## 手工构建
 
-1. **准备 `third_party/`** — NvVFX SDK 头文件/运行时、MDI 图标字体、mpv 源码、CUDA 12 存档、RIFE ONNX 资产：按 [docs/third-party-setup.md](docs/third-party-setup.md) 操作。
+1. **连同 submodule 克隆** — 使用 `git clone --recurse-submodules`；普通克隆时构建脚本也会自动初始化 mpv。NvVFX SDK、MDI 图标字体、CUDA 存档和 RIFE ONNX 资产按 [docs/third-party-setup.md](docs/third-party-setup.md) 准备。
 2. **构建并运行：**
 
 ```bash

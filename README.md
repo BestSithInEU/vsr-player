@@ -57,7 +57,7 @@ demux → decode → [vf_hwup] → [vf_rife] → [vf_vsr] → VO (libmpv) → Qt
 - `vf_rife` (patch overlay `src/mpv/video/filter/vf_rife.c`): RIFE frame interpolation (TensorRT), runs at source resolution before upscaling
 - `vf_vsr` (patch overlay `src/mpv/video/filter/vf_vsr.c`): receives `mp_image`, upscales via CUDA+VFX SDK, outputs upscaled `mp_image`
 - Frontend: Qt 6 + QML (`src/client/`) — MpvController (libmpv wrapper), PlayerViewModel (single source of truth), Vulkan shared device
-- mpv patch scheme: `third_party/mpv` (pristine 0.41) + `src/mpv` overlay, merged by `scripts/build_mpv.sh`
+- mpv patch scheme: pinned compatible upstream source in `third_party/mpv` + `src/mpv` overlay, merged by `scripts/build_mpv.sh`
 
 ## Prerequisites
 
@@ -69,11 +69,11 @@ demux → decode → [vf_hwup] → [vf_rife] → [vf_vsr] → VO (libmpv) → Qt
 | C++ Compiler | GCC 13+ (C++20) |
 | Build | meson, ninja, CUDA Toolkit (`/opt/cuda`), TensorRT (system `trtexec`, for engine builds) |
 
-Third-party SDKs (NvVFX headers/runtime, MDI icon font, mpv source) are **not** bundled in the repo — see [docs/third-party-setup.md](docs/third-party-setup.md) to prepare `third_party/`.
+The pinned mpv source is included as a Git submodule. Other third-party SDKs (NvVFX headers/runtime and the MDI icon font) are **not** bundled in the repo — see [docs/third-party-setup.md](docs/third-party-setup.md) to prepare them.
 
 ## Building from Source
 
-1. **Prepare `third_party/`** — NvVFX SDK headers/runtime, MDI icon font, mpv source, CUDA 12 archive, RIFE ONNX asset: follow [docs/third-party-setup.md](docs/third-party-setup.md).
+1. **Clone with submodules** — use `git clone --recurse-submodules`; the build script also initializes mpv automatically for an ordinary clone. Prepare the NvVFX SDK, MDI icon font, CUDA archive, and RIFE ONNX asset by following [docs/third-party-setup.md](docs/third-party-setup.md).
 2. **Build and run:**
 
 ```bash

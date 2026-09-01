@@ -171,6 +171,7 @@ sources = files(
     'player/client.c',
     'player/command.c',
     'player/configfiles.c',
+    'player/discnav.c',
     'player/external_files.c',
     'player/loadfile.c',
     'player/main.c',
@@ -191,9 +192,11 @@ sources = files(
     'stream/network.c',
     'stream/stream.c',
     'stream/stream_avdevice.c',
+    'stream/stream_bstr.c',
     'stream/stream_cb.c',
     'stream/stream_concat.c',
     'stream/stream_edl.c',
+    'stream/stream_env.c',
     'stream/stream_file.c',
     'stream/stream_lavf.c',
     'stream/stream_memory.c',
@@ -1786,6 +1789,17 @@ cudart_lib = cc.find_library('cudart', dirs: '/opt/cuda/lib64', required: false)
 has_trt = trt_h and cudart_lib.found()
 features += {'trt': has_trt}
 
+# VSR filter (NVIDIA VFX SDK) — detect before config.h is generated so
+# HAVE_VSR is available to filter registration and all compilation units.
+cuda_inc = '/opt/cuda/include'
+cuda_lib_dir = '/opt/cuda/lib64'
+cuda_h = cc.has_header('cuda.h', args: '-I' + cuda_inc)
+nvrtc_h = cc.has_header('nvrtc.h', args: '-I' + cuda_inc)
+cuda_lib = cuda_h ? cc.find_library('cuda', required: false) : dependency('', required: false)
+nvrtc_lib = nvrtc_h ? cc.find_library('nvrtc', dirs: cuda_lib_dir, required: false) : dependency('', required: false)
+has_cuda = cuda_h and nvrtc_h and cuda_lib.found() and nvrtc_lib.found()
+features += {'vsr': has_cuda}
+
 # Loop over all features in the build, create a define and add them to config.h
 feature_keys = []
 foreach feature, allowed: features
@@ -1846,21 +1860,11 @@ minor = client_h_define.split('|')[1].strip('() ')
 client_api_version = major + '.' + minor + '.0'
 
 # VSR filter (NVIDIA VFX SDK) — requires CUDA toolkit
-cuda_inc = '/opt/cuda/include'
-cuda_lib_dir = '/opt/cuda/lib64'
-cuda_h = cc.has_header('cuda.h', args: '-I' + cuda_inc)
-nvrtc_h = cc.has_header('nvrtc.h', args: '-I' + cuda_inc)
-cuda_lib = cuda_h ? cc.find_library('cuda', required: false) : dependency('', required: false)
-nvrtc_lib = nvrtc_h ? cc.find_library('nvrtc', dirs: cuda_lib_dir, required: false) : dependency('', required: false)
-has_cuda = cuda_h and nvrtc_h and cuda_lib.found() and nvrtc_lib.found()
-features += {'vsr': has_cuda}
 if features['vsr']
     dependencies += [cuda_lib, nvrtc_lib]
     sources += files(
         'video/filter/yuv_to_rgba.c',
         'video/filter/vsr_proc.c',
-        'video/filter/vf_rife.c',
-        'video/filter/rife_proc.c',
         'video/filter/vf_hwup.c',
     )
     message('VSR filter: enabled')
@@ -1870,10 +1874,14 @@ endif
 
 if features['trt'] and features['vsr']
     dependencies += [cudart_lib]
-    sources += files('video/filter/rife_trt.cpp')
+    sources += files(
+        'video/filter/vf_rife.c',
+        'video/filter/rife_proc.c',
+        'video/filter/rife_trt.cpp',
+    )
     message('RIFE filter: TensorRT enabled')
 else
-    message('RIFE filter: TensorRT disabled (passthrough)')
+    message('RIFE filter: disabled (TensorRT unavailable)')
 endif
 
 libmpv = library('mpv', sources, dependencies: dependencies, gnu_symbol_visibility: 'hidden',
